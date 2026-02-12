@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Login - Cyber Chat</title>
+  <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    body { background: #111; color: #0ff; font-family: Arial, sans-serif; }
+    input, button { border-radius: 0.5rem; }
+    input { background: #222; color: #0ff; border: 1px solid #0ff; padding: 0.5rem; width: 100%; margin-bottom: 0.75rem; }
+    button { background: #0ff; color: #111; padding: 0.5rem; width: 100%; font-weight: bold; }
+    button:hover { background: #06b; color: #0ff; }
+    a { color: #0ff; text-decoration: underline; }
+  </style>
+</head>
+<body class="flex items-center justify-center h-screen">
+  <div style="width: 300px;">
+    <h1 style="text-align:center; margin-bottom:1rem;">Cyber Chat Login</h1>
+
+    <input type="text" id="username" placeholder="Username">
+    <input type="password" id="password" placeholder="Password">
+    <button id="loginBtn">Login</button>
+
+    <p style="text-align:center; margin-top:0.5rem;">
+      Don't have an account? <a href="/signup.html">Sign Up</a>
+    </p>
+  </div>
+
+  <script>
+    $("#loginBtn").click(async () => {
+      const username = $("#username").val();
+      const password = $("#password").val();
+      if (!username || !password) return alert("Fill all fields");
+
+      try {
+        const res = await fetch("/login", {
+          method: "POST",
+          headers: {"Content-Type": "application/json"},
+          body: JSON.stringify({ username, password })
+        });
+        const data = await res.json();
+        alert(data.message);
+        if (data.success) {
+          localStorage.setItem("username", data.username);
+          window.location.href = "/chat.html";
+        }
+      } catch {
+        alert("Server error");
+      }
+    });
+  </script>
+</body>
+</html>

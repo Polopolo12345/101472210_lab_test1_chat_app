@@ -1,0 +1,81 @@
+body { 
+    background: #111; color: #0ff; font-family: Arial, sans-serif; 
+}
+.group-list { 
+    width: 200px; 
+    background: #222; 
+    border-right: 1px solid #0ff; 
+}
+.group-item { 
+    padding: 10px; 
+    cursor: pointer; 
+    border-bottom: 1px solid #0ff; 
+}
+.group-item:hover { 
+    background: #0a0a0a; 
+}
+.chat-container { 
+    flex: 1; 
+    display: flex; 
+    flex-direction: column; 
+    padding: 10px; 
+}
+.messages { 
+    flex: 1; 
+    overflow-y: scroll; 
+    background: #111; 
+    padding: 10px; 
+    border: 1px solid #0ff; 
+    border-radius: 0.5rem; 
+    margin-bottom: 5px; 
+}
+.message { 
+    margin-bottom: 5px; 
+}
+.message.self {
+    text-align: right; 
+    color: #06f; 
+}
+.join-leave-btn { 
+    background: #0ff; 
+    color: #111; 
+    font-weight: bold; 
+    border: none; 
+    padding: 5px 10px; 
+    border-radius: 0.5rem; 
+    cursor: pointer; 
+}
+.join-leave-btn:hover { 
+    background: #06b; 
+    color: #0ff; 
+}
+.typing { 
+    font-style: italic; 
+    color: #0ff; 
+    margin-top: 5px; 
+}
+.input-container { 
+    display: flex; 
+    margin-top: 5px; 
+}
+.input-container input { 
+    flex: 1; 
+    padding: 8px; 
+    border: 1px solid #0ff; 
+    border-radius: 0.5rem; 
+    background: #222; 
+    color: #0ff; 
+}
+.input-container button { 
+    margin-left: 5px; 
+    padding: 8px; 
+    background: #0ff; 
+    color: #111; 
+    border: none; 
+    border-radius: 0.5rem; 
+    cursor: pointer; 
+}
+.input-container button:hover { 
+    background: #06b; 
+    color: #0ff; 
+}

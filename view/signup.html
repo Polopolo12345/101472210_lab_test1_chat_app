@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Sign Up - Cyber Chat</title>
+  <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    body { background-color: #111; color: #0ff; font-family: 'Arial', sans-serif; }
+    input, button { border-radius: 0.5rem; }
+    input { background: #222; color: #0ff; border: 1px solid #0ff; padding: 0.5rem; width: 100%; margin-bottom: 0.75rem; }
+    button { background: #0ff; color: #111; padding: 0.5rem; width: 100%; font-weight: bold; }
+    button:hover { background: #06b; color: #0ff; }
+    a { color: #0ff; text-decoration: underline; }
+  </style>
+</head>
+<body class="flex items-center justify-center h-screen">
+  <div style="width: 300px;">
+    <h1 style="text-align:center; margin-bottom:1rem;">Sign Up Page</h1>
+
+    <input type="text" id="username" placeholder="Username">
+    <input type="text" id="firstname" placeholder="First Name">
+    <input type="text" id="lastname" placeholder="Last Name">
+    <input type="password" id="password" placeholder="Password">
+    <button id="signupBtn">Sign Up</button>
+
+    <p style="text-align:center; margin-top:0.5rem;">
+      Already have an account? <a href="/login.html">Login</a>
+    </p>
+  </div>
+
+  <script>
+    $("#signupBtn").click(async () => {
+      const username = $("#username").val();
+      const firstname = $("#firstname").val();
+      const lastname = $("#lastname").val();
+      const password = $("#password").val();
+
+      if (!username || !firstname || !lastname || !password) return alert("Fill all fields");
+
+      try {
+        const res = await fetch("/signup", {
+          method: "POST",
+          headers: {"Content-Type": "application/json"},
+          body: JSON.stringify({ username, firstname, lastname, password })
+        });
+        const data = await res.json();
+        alert(data.message);
+        if (data.success) window.location.href = "/login.html";
+      } catch {
+        alert("Server error");
+      }
+    });
+  </script>
+</body>
+</html>

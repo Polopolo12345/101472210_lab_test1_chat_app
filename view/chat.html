@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Cyber Chat</title>
+<script src="/socket.io/socket.io.js"></script>
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script src="https://cdn.tailwindcss.com"></script>
+<style>
+  body { 
+    background: #111; color: #0ff; font-family: Arial, sans-serif; 
+  }
+  .group-list { 
+      width: 200px; 
+      background: #222; 
+      border-right: 1px solid #0ff; 
+  }
+  .group-item { 
+      padding: 10px; 
+      cursor: pointer; 
+      border-bottom: 1px solid #0ff; 
+  }
+  .group-item:hover { 
+      background: #0a0a0a; 
+  }
+  .chat-container { 
+      flex: 1; 
+      display: flex; 
+      flex-direction: column; 
+      padding: 10px; 
+  }
+  .messages { 
+      flex: 1; 
+      overflow-y: scroll; 
+      background: #111; 
+      padding: 10px; 
+      border: 1px solid #0ff; 
+      border-radius: 0.5rem; 
+      margin-bottom: 5px; 
+  }
+  .message { 
+      margin-bottom: 5px; 
+  }
+  .message.self {
+      text-align: right; 
+      color: #06f; 
+  }
+  .join-leave-btn { 
+      background: #0ff; 
+      color: #111; 
+      font-weight: bold; 
+      border: none; 
+      padding: 5px 10px; 
+      border-radius: 0.5rem; 
+      cursor: pointer; 
+  }
+  .join-leave-btn:hover { 
+      background: #06b; 
+      color: #0ff; 
+  }
+  .typing { 
+      font-style: italic; 
+      color: #0ff; 
+      margin-top: 5px; 
+  }
+  .input-container { 
+      display: flex; 
+      margin-top: 5px; 
+  }
+  .input-container input { 
+      flex: 1; 
+      padding: 8px; 
+      border: 1px solid #0ff; 
+      border-radius: 0.5rem; 
+      background: #222; 
+      color: #0ff; 
+  }
+  .input-container button { 
+      margin-left: 5px; 
+      padding: 8px; 
+      background: #0ff; 
+      color: #111; 
+      border: none; 
+      border-radius: 0.5rem; 
+      cursor: pointer; 
+  }
+  .input-container button:hover { 
+      background: #06b; 
+      color: #0ff; 
+  }
+</style>
+</head>
+<body class="h-screen flex">
+  <div class="group-list flex flex-col">
+    <h2 class="p-3 font-bold border-b border-cyan-500">Groups</h2>
+    <div class="group-item" data-room="devops">DevOps</div>
+    <div class="group-item" data-room="cloud">Cloud Computing</div>
+    <div class="group-item" data-room="covid19">COVID19</div>
+    <div class="group-item" data-room="sports">Sports</div>
+    <div class="group-item" data-room="nodeJS">NodeJS</div>
+  </div>
+
+  <div class="chat-container flex flex-col">
+    <div class="flex justify-between items-center mb-2">
+      <h2 id="currentRoom">Select a group</h2>
+      <button id="joinLeaveBtn" class="join-leave-btn">Join</button>
+    </div>
+    <div class="messages" id="chatBox"></div>
+    <div class="typing" id="typingIndicator"></div>
+    <div class="input-container">
+      <input type="text" id="messageInput" placeholder="Type a message...">
+      <button id="sendMsg">Send</button>
+    </div>
+  </div>
+
+<script>
+  const socket = io();
+  const username = localStorage.getItem("username");
+  if(!username) window.location.href="/login.html";
+
+  let currentRoom = "";
+  let joined = false;
+
+  $(".group-item").click(function() {
+    currentRoom = $(this).data("room");
+    $("#currentRoom").text(currentRoom);
+    $("#chatBox").html(""); // clear chat
+    joined = false;
+    $("#joinLeaveBtn").text("Join");
+  });
+
+  $("#joinLeaveBtn").click(() => {
+    if(!currentRoom) return alert("Select a group first");
+    if(!joined) {
+      socket.emit("joinRoom", currentRoom, username);
+      $("#joinLeaveBtn").text("Leave");
+      joined = true;
+      $("#chatBox").append(`<div><em>You joined ${currentRoom}</em></div>`);
+    } else {
+      socket.emit("leaveRoom", currentRoom, username);
+      $("#joinLeaveBtn").text("Join");
+      joined = false;
+      $("#chatBox").append(`<div><em>You left ${currentRoom}</em></div>`);
+    }
+  });
+
+  $("#sendMsg").click(()=> {
+    const msg = $("#messageInput").val().trim();
+    if(msg && currentRoom && joined){
+      socket.emit("chatMessage",{from_user: username, room: currentRoom, message: msg});
+      $("#chatBox").append(`<div class="message self">${msg}</div>`);
+      $("#messageInput").val("");
+      $("#chatBox").scrollTop($("#chatBox")[0].scrollHeight);
+    }
+  });
+
+  $("#messageInput").on("input", ()=> {
+    if(currentRoom && joined) socket.emit("typing", currentRoom, username);
+  });
+
+  socket.on("message", msg => {
+    $("#chatBox").append(`<div class="message">${msg}</div>`);
+    $("#chatBox").scrollTop($("#chatBox")[0].scrollHeight);
+  });
+
+  socket.on("typing", msg => {
+    $("#typingIndicator").text(msg);
+    setTimeout(()=> $("#typingIndicator").text(""), 3000);
+  });
+</script>
+</body>
+</html>
